@@ -236,6 +236,20 @@ class DreamsView : FrameLayout, DreamsViewInterface {
             }
 
             @JavascriptInterface
+            override fun onTransferConsentRequested(requestData: String) {
+                try {
+                    val json = JSONTokener(requestData).nextValue() as? JSONObject?
+                    val requestId = json?.getString("requestId")
+                    val consentId = json?.getString("consentId")
+                    if (requestId != null && consentId != null) {
+                        this@DreamsView.onResponse(Event.TransferConsentRequested(requestId, consentId))
+                    }
+                } catch (e: JSONException) {
+                    Log.w("Dreams", "Unable to parse request data for onTransferConsentRequested", e)
+                }
+            }
+
+            @JavascriptInterface
             override fun onExitRequested() {
                 this@DreamsView.onResponse(Event.ExitRequested)
             }
@@ -495,6 +509,34 @@ class DreamsView : FrameLayout, DreamsViewInterface {
         scope.launch(Dispatchers.Main.immediate) {
             webView.evaluateJavascript("navigateTo('${jsonData}')") {
                 Log.v("Dreams", "navigateTo returned $it")
+            }
+        }
+    }
+
+    override fun transferConsentSucceeded(requestId: String, consentId: String, consentRef: String?) {
+        val jsonData: JSONObject = JSONObject()
+            .put("requestId", requestId)
+            .put("consentId", consentId)
+        if (consentRef != null) {
+            jsonData.put("consentRef", consentRef)
+        }
+        scope.launch(Dispatchers.Main.immediate) {
+            webView.evaluateJavascript("transferConsentSucceeded('${jsonData}')") {
+                Log.v("Dreams", "transferConsentSucceeded returned $it")
+            }
+        }
+    }
+
+    override fun transferConsentCancelled(requestId: String, consentId: String, reason: String?) {
+        val jsonData: JSONObject = JSONObject()
+            .put("requestId", requestId)
+            .put("consentId", consentId)
+        if (reason != null) {
+            jsonData.put("reason", reason)
+        }
+        scope.launch(Dispatchers.Main.immediate) {
+            webView.evaluateJavascript("transferConsentCancelled('${jsonData}')") {
+                Log.v("Dreams", "transferConsentCancelled returned $it")
             }
         }
     }

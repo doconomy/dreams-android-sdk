@@ -78,6 +78,24 @@ interface RequestInterface {
     fun accountRequestFailed(requestId: String, reason: String)
 
     /**
+     * Inform the web app that the user consented to the transfer.
+     *
+     * @param requestId The request id of the event that triggered the transfer consent request.
+     * @param consentId The consent id from the event that triggered the transfer consent request.
+     * @param consentRef Optional reference for the created consent (monitoring/debugging only).
+     */
+    fun transferConsentSucceeded(requestId: String, consentId: String, consentRef: String? = null)
+
+    /**
+     * Inform the web app that the user cancelled or denied the transfer consent.
+     *
+     * @param requestId The request id of the event that triggered the transfer consent request.
+     * @param consentId The consent id from the event that triggered the transfer consent request.
+     * @param reason Optional reason for the cancellation (monitoring/debugging only).
+     */
+    fun transferConsentCancelled(requestId: String, consentId: String, reason: String? = null)
+
+    /**
      * Instruct the web app to navigate to a [location].
      *
      * @param location Where to navigate to.

@@ -79,6 +79,19 @@ class MainActivity : AppCompatActivity() {
             is Event.AccountRequested -> {
                 Log.v("ExampleApp", "AccountRequested: requestId=${event.requestId}")
             }
+
+            is Event.TransferConsentRequested -> {
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("Transfer consent")
+                    .setMessage("Do you consent to this transfer?")
+                    .setPositiveButton("Yes") { _, _ ->
+                        dreamsView.transferConsentSucceeded(event.requestId, event.consentId)
+                    }
+                    .setNegativeButton("No") { _, _ ->
+                        dreamsView.transferConsentCancelled(event.requestId, event.consentId)
+                    }
+                    .show()
+            }
         }
     }
 
